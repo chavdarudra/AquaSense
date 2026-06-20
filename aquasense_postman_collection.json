@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "AquaSense API MVP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "User Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ops@citywater.gov\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/login" }
+          }
+        },
+        {
+          "name": "Token Refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/refresh" }
+          }
+        },
+        {
+          "name": "User Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new_operator@citywater.gov\",\n  \"password\": \"Password@123\",\n  \"role\": \"operator\",\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/register" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DMA Zones & Pipes",
+      "item": [
+        {
+          "name": "Create DMA Zone",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sector 12 - North\",\n  \"boundary_geojson\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [72.5714, 23.0225],\n        [72.5754, 23.0225],\n        [72.5754, 23.0265],\n        [72.5714, 23.0265],\n        [72.5714, 23.0225]\n      ]\n    ]\n  }\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/dma-zones" }
+          }
+        },
+        {
+          "name": "List DMA Zones",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/dma-zones" }
+          }
+        },
+        {
+          "name": "Get Zonal NRW History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dma-zones/{{zone_id}}/nrw?from=2026-06-01&to=2026-06-20"
+            }
+          }
+        },
+        {
+          "name": "Create Pipe Segment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dma_zone_id\": \"{{zone_id}}\",\n  \"geometry_geojson\": {\n    \"type\": \"LineString\",\n    \"coordinates\": [\n      [72.5724, 23.0235],\n      [72.5744, 23.0235]\n    ]\n  },\n  \"material\": \"Ductile Iron\",\n  \"diameter_mm\": 150,\n  \"install_year\": 2018\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/pipe-segments" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telemetry Ingestion",
+      "item": [
+        {
+          "name": "Fallback Ingest Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"ACU-00123\",\n  \"timestamp\": \"2026-06-20T02:15:00Z\",\n  \"signal_type\": \"flow\",\n  \"value\": 14.2,\n  \"unit\": \"m3/h\",\n  \"battery_level\": 85\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/ingest/sensor-reading" }
+          }
+        },
+        {
+          "name": "Get Readings History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/readings?source_id={{sensor_id}}&source_type=sensor&from=2026-06-20T00:00:00Z&to=2026-06-20T12:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alert Engine",
+      "item": [
+        {
+          "name": "List Active Alerts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts?status=open&severity=high,critical"
+            }
+          }
+        },
+        {
+          "name": "Acknowledge Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Dispatching team to Sector 12 - South immediately.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/alerts/{{alert_id}}/acknowledge" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/dashboard/summary" }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "refresh_token", "value": "", "type": "string" },
+    { "key": "zone_id", "value": "", "type": "string" },
+    { "key": "sensor_id", "value": "", "type": "string" },
+    { "key": "alert_id", "value": "", "type": "string" }
+  ]
+}
